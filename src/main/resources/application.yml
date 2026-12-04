@@ -6,7 +6,7 @@ server:
       cookie:
         http-only: true
         secure: ${COOKIE_SECURE:false}
-        same-site: lax
+        same-site: "${SESSION_COOKIE_SAME_SITE:lax}"
       timeout: 30m
 spring:
   application:
@@ -48,6 +48,10 @@ app:
   base-url: ${APP_BASE_URL:http://localhost:8080}
   mail-from: ${MAIL_FROM:no-reply@nextstop.local}
   token-pepper: ${APP_TOKEN_PEPPER:local-development-only-change-this-secret}
+  web:
+    allowed-origins: ${APP_ALLOWED_ORIGINS:http://localhost:8080}
+    csrf-cookie-same-site: "${CSRF_COOKIE_SAME_SITE:lax}"
+    csrf-cookie-secure: ${COOKIE_SECURE:false}
   verification:
     dev-codes-enabled: ${VERIFICATION_DEV_CODES:false}
   sms:

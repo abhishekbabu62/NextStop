@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "NextStop Railway Reservations",
+  "short_name": "NextStop",
+  "description": "Search train schedules and manage railway reservations with NextStop.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#161616",
+  "theme_color": "#710014",
+  "icons": [
+    { "src": "./assets/nextstop-app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/nextstop-app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

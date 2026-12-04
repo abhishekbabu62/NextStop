@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="./">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#710014">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NextStop">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <script src="js/pwa.js" defer></script>
+  <!-- NEXTSTOP_LIVE_SERVER_BRIDGE: forwards local previews to the Java-backed app only. -->
+  <script id="nextstop-live-server-bridge">
+    (() => {
+      const localHost = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+      const openedAsFile = location.protocol === 'file:';
+      if (!openedAsFile && (!localHost || location.port === '8080')) return;
+      const file = location.pathname.split('/').pop().toLowerCase();
+      const pages = new Set(['index.html', 'admin.html', 'customer.html', 'account.html', 'settings.html']);
+      const page = pages.has(file) ? file : 'index.html';
+      const target = new URL('http://127.0.0.1:8080/' + page);
+      target.search = location.search;
+      target.hash = location.hash;
+      fetch('http://127.0.0.1:8080/actuator/health', { mode: 'no-cors', cache: 'no-store' })
+        .then(() => location.replace(target.href))
+        .catch(() => {
+          document.body.innerHTML = '<main style="max-width:620px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;background:#161616;color:#F2F1ED;border:1px solid #B38F6F;border-radius:18px"><h1>Start NextStop first</h1><p>VS Code Live Server cannot run the Java backend. Double-click <b>start_nextstop.bat</b> in the project folder, keep its console open, then reload this page.</p><p><a style="display:inline-block;padding:11px 16px;background:#710014;color:#F2F1ED;border-radius:8px;text-decoration:none;font-weight:700" href="http://127.0.0.1:8080/">Open NextStop</a></p></main>';
+        });
+    })();
+  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="js/theme.js?v=20261203"></script>
+    <title>Settings | NextStop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20261203">
+</head>
+<body>
+    <nav class="navbar navbar-dark navbar-nextstop">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html"><img src="assets/nextstop-mark.svg" class="brand-mark" alt=""><span class="brand-title">NextStop</span><span class="navbar-brand-badge bg-primary text-white">Settings</span></a>
+            <div class="d-flex gap-2"><a id="customerPortalLink" href="customer.html" class="btn btn-outline-light btn-sm" hidden><i class="bi bi-train-front me-1"></i>Customer portal</a><a id="adminPortalLink" href="admin.html" class="btn btn-outline-light btn-sm" hidden><i class="bi bi-shield-lock me-1"></i>Admin portal</a></div>
+        </div>
+    </nav>
+    <main class="container my-4 flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 fw-bold mb-1">Settings</h1><p class="text-muted mb-0">Manage your appearance, profile, account, and help.</p></div><span id="settingsUserBadge" class="badge bg-primary-subtle text-primary">Guest</span></div>
+        <div id="authNotice" class="alert alert-info d-none" role="status"><span data-auth-message>Sign in to edit your profile or view account history.</span> <a href="account.html?next=%2Fsettings.html">Sign in</a></div>
+        <section class="ns-card p-3 p-md-4 shadow-sm">
+            <div class="nav nav-pills flex-wrap gap-2 mb-4" role="tablist" aria-label="Settings sections">
+                <button class="nav-link active" type="button" data-settings-tab="appearance">Appearance</button>
+                <button class="nav-link" type="button" data-settings-tab="profile">Profile</button>
+                <button class="nav-link" type="button" data-settings-tab="security">Security</button>
+                <button class="nav-link" type="button" data-settings-tab="history">History</button>
+                <button class="nav-link" type="button" data-settings-tab="support">Support</button>
+                <button class="nav-link" type="button" data-settings-tab="terms">Terms &amp; Conditions</button>
+            </div>
+            <section data-settings-panel="appearance">
+                <h2 class="h5 fw-bold">Appearance</h2><p class="text-muted">Choose the display style for all NextStop pages on this browser.</p>
+                <div class="form-check form-switch fs-5"><input class="form-check-input" type="checkbox" role="switch" id="darkModeToggle" data-theme-toggle><label class="form-check-label fs-6 fw-semibold" for="darkModeToggle">Dark mode</label></div>
+                <p class="form-text mt-2">Your choice is saved on this device and applies across the customer, admin, account, and landing pages.</p>
+            </section>
+            <section data-settings-panel="profile" hidden>
+                <h2 class="h5 fw-bold">Profile</h2><p class="text-muted">Your sign-in name and email identify this account. Display name and contact number can be updated.</p>
+                <form id="profileForm" class="row g-3 d-none">
+                    <div class="col-md-6"><label class="form-label small fw-bold" for="profileUsername">Username</label><input id="profileUsername" class="form-control" readonly></div>
+                    <div class="col-md-6"><label class="form-label small fw-bold" for="profileEmail">Email</label><input id="profileEmail" class="form-control" type="email" readonly><div class="form-text">Email addresses are verified at account creation and cannot currently be changed here.</div></div>
+                    <div class="col-md-6"><label class="form-label small fw-bold" for="profileDisplayName">Display name</label><input id="profileDisplayName" class="form-control" maxlength="100" autocomplete="off"></div>
+                    <div class="col-md-6"><label class="form-label small fw-bold" for="profilePhone">Contact number</label><input id="profilePhone" class="form-control" type="tel" maxlength="24" pattern="\+[1-9][0-9]{7,14}" autocomplete="off"><div class="form-text">Use international format, such as +919876543210.</div></div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Save profile</button><span id="profileMessage" class="small ms-3" aria-live="polite"></span></div>
+                </form>
+            </section>
+            <section data-settings-panel="security" hidden>
+                <h2 class="h5 fw-bold">Security</h2><p class="text-muted">Change your password. Use a unique password with at least 12 characters.</p>
+                <form id="passwordForm" class="row g-3 d-none">
+                    <div class="col-md-4"><label class="form-label small fw-bold" for="currentPassword">Current password</label><div class="input-group"><input id="currentPassword" class="form-control" type="password" autocomplete="current-password" required><button class="btn btn-outline-secondary" type="button" data-password-toggle="currentPassword" aria-label="Show current password" aria-controls="currentPassword">Show</button></div></div>
+                    <div class="col-md-4"><label class="form-label small fw-bold" for="newPassword">New password</label><div class="input-group"><input id="newPassword" class="form-control" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><button class="btn btn-outline-secondary" type="button" data-password-toggle="newPassword" aria-label="Show new password" aria-controls="newPassword">Show</button></div><div class="form-text">Use at least 12 characters.</div></div>
+                    <div class="col-md-4"><label class="form-label small fw-bold" for="confirmNewPassword">Confirm new password</label><div class="input-group"><input id="confirmNewPassword" class="form-control" type="password" minlength="12" maxlength="72" autocomplete="new-password" required><button class="btn btn-outline-secondary" type="button" data-password-toggle="confirmNewPassword" aria-label="Show password confirmation" aria-controls="confirmNewPassword">Show</button></div></div>
+                    <div class="col-12"><button class="btn btn-primary" type="submit">Update password</button><span id="passwordMessage" class="small ms-3" aria-live="polite"></span></div>
+                </form>
+            </section>
+            <section data-settings-panel="history" hidden>
+                <h2 class="h5 fw-bold">History</h2><p id="historyDescription" class="text-muted">Sign in to view your account history.</p>
+                <div class="table-responsive"><table class="table table-hover align-middle"><thead id="historyHead"></thead><tbody id="historyBody"><tr><td class="text-muted">Sign in to load history.</td></tr></tbody></table></div>
+            </section>
+            <section data-settings-panel="support" hidden>
+                <h2 class="h5 fw-bold">Support</h2><p>For help with your account or a reservation, contact the administrator who operates this NextStop installation.</p>
+                <div class="accordion" id="supportFaq">
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#helpBooking">Where can I find my booking?</button></h3><div id="helpBooking" class="accordion-collapse collapse show" data-bs-parent="#supportFaq"><div class="accordion-body">Sign in with the customer account used for the reservation, then open Settings → History.</div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#helpCancel">How do cancellations work?</button></h3><div id="helpCancel" class="accordion-collapse collapse" data-bs-parent="#supportFaq"><div class="accordion-body">Use the customer portal’s cancellation section. The calculated rate is 90% at least 6 hours before departure, then falls by 10 percentage points each hour to 30% under one hour; after departure it is 0%. A train cancelled by the admin receives a calculated 100% refund. NextStop records the amount and status but does not transfer money.</div></div></div>
+                    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#helpContact">How do I contact support?</button></h3><div id="helpContact" class="accordion-collapse collapse" data-bs-parent="#supportFaq"><div class="accordion-body">A public support email has not been configured. Contact the operator or administrator of the deployment directly.</div></div></div>
+                </div>
+            </section>
+            <section data-settings-panel="terms" hidden>
+                <h2 class="h5 fw-bold">Terms &amp; Conditions</h2><p class="text-muted">Last updated: 28 November 2026</p>
+                <h3 class="h6 fw-bold mt-4">Service scope</h3><p>NextStop is a reservation management application. Unless the operator connects and identifies an authorized rail inventory provider, train schedules, fares, availability, and status notices are illustrative records and are not official railway information.</p>
+                <h3 class="h6 fw-bold mt-4">Reservations and payments</h3><p>A reservation created here is recorded in this application. The application does not sell railway tickets, collect payment, or transfer refunds. A confirmation in NextStop is not a ticket issued by a railway operator.</p>
+                <h3 class="h6 fw-bold mt-4">Account and acceptable use</h3><p>Keep your credentials private, provide accurate information, and use the service only for lawful reservation-management purposes. The operator may suspend access to protect the service or its users.</p>
+                <h3 class="h6 fw-bold mt-4">Privacy and data</h3><p>Account details and reservation records are stored by the operator of this deployment. Do not enter payment-card details or information that the service does not request. Contact the operator for data access, correction, or deletion requests.</p>
+                <h3 class="h6 fw-bold mt-4">Operator details and governing law</h3><p>The deployment operator, support address, governing law, and jurisdiction must be supplied by the site owner before public operation. These terms should be reviewed and completed for the applicable jurisdiction before accepting real customers.</p>
+            </section>
+        </section>
+        <div class="mt-3 d-flex flex-wrap gap-3 small"><a href="account.html">Account</a><a id="customerFooterLink" href="customer.html" hidden>Customer portal</a><a id="adminFooterLink" href="admin.html" hidden>Admin portal</a></div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/deployment-config.js"></script><script src="api.js"></script>
+    <script src="js/settings.js?v=20261203a" defer></script>
+</body>
+</html>

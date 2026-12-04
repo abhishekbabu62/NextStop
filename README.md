@@ -14,12 +14,6 @@ NextStop is a Java 21 full-stack railway reservation management app. Spring Boot
 - Crimson Depth, Warm Sand, Soft Pearl, and Obsidian Black theme with a saved light/dark preference. The landing page has only the theme switch; customer and admin settings are shown in their respective portals.
 - BCrypt password storage, session authentication, CSRF protection, login and phone-verification throttling, role checks, security headers, input validation, database constraints, and transactional seat allocation.
 
-## Admin panel 
-
-Admin username: admin
-
-password: asdf@#$7890AS154asdefg_
-
 ## Local start on Windows
 
 Use the Java application instead of VS Code Live Server; Live Server cannot start the backend or database. Double-click `start_nextstop.bat`, keep its console open, then open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Press Ctrl+C in the console to stop it. Local records are stored in `data/nextstop`.
@@ -27,6 +21,10 @@ Use the Java application instead of VS Code Live Server; Live Server cannot star
 Before starting a version that has a new Flyway migration, back up `data/nextstop.mv.db`. The migration archives the bundled schedules and keeps existing booking history.
 
 The first local administrator can be created interactively by the launcher. Alternatively set `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_EMAIL`, and `INITIAL_ADMIN_PASSWORD` before starting. Use a private password of at least 16 characters and no more than 72 UTF-8 bytes. No default admin password is embedded in the application.
+
+## GitHub Pages
+
+To publish the browser interface from this repository, follow [GITHUB_PAGES_DEPLOY.md](GITHUB_PAGES_DEPLOY.md). GitHub Pages serves the frontend from `docs/`; the Java API and PostgreSQL database still need a separate HTTPS host.
 
 ### Local verification without delivery accounts`r`n`r`nThe Windows launcher enables development verification links and codes when provider credentials are absent. Registration and resend show local links/codes; forgot-password now shows the local reset link. Set `VERIFICATION_DEV_CODES=false` to turn this off. Never enable it in production.`r`n`r`nTo send real verification and notification messages, configure SMTP and Twilio credentials as described below. Phone numbers must be entered in international format, such as `+919876543210`.
 
@@ -102,5 +100,3 @@ Bookings close exactly one hour before departure and no longer appear in custome
 ## Release limits
 
 NextStop is a reservation management project, not an official railway ticketing service. It does not issue rail tickets, process payments, or transfer refunds. The operator must connect a licensed railway inventory source, a payment/refund provider if needed, and publish jurisdiction-appropriate privacy/terms information before accepting real-world transactions. Independent security review, monitoring, support, and a tested restore plan are also needed before a public launch.
-
-

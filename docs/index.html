@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="./">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#710014">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NextStop">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <script src="js/pwa.js" defer></script>
+  <!-- NEXTSTOP_LIVE_SERVER_BRIDGE: forwards local previews to the Java-backed app only. -->
+  <script id="nextstop-live-server-bridge">
+    (() => {
+      const localHost = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+      const openedAsFile = location.protocol === 'file:';
+      if (!openedAsFile && (!localHost || location.port === '8080')) return;
+      const file = location.pathname.split('/').pop().toLowerCase();
+      const pages = new Set(['index.html', 'admin.html', 'customer.html', 'account.html', 'settings.html']);
+      const page = pages.has(file) ? file : 'index.html';
+      const target = new URL('http://127.0.0.1:8080/' + page);
+      target.search = location.search;
+      target.hash = location.hash;
+      fetch('http://127.0.0.1:8080/actuator/health', { mode: 'no-cors', cache: 'no-store' })
+        .then(() => location.replace(target.href))
+        .catch(() => {
+          document.body.innerHTML = '<main style="max-width:620px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;background:#161616;color:#F2F1ED;border:1px solid #B38F6F;border-radius:18px"><h1>Start NextStop first</h1><p>VS Code Live Server cannot run the Java backend. Double-click <b>start_nextstop.bat</b> in the project folder, keep its console open, then reload this page.</p><p><a style="display:inline-block;padding:11px 16px;background:#710014;color:#F2F1ED;border-radius:8px;text-decoration:none;font-weight:700" href="http://127.0.0.1:8080/">Open NextStop</a></p></main>';
+        });
+    })();
+  </script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NextStop | Railway reservations</title>
+  <script src="js/theme.js?v=20261203"></script>
+  <link rel="icon" href="assets/nextstop-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="landing.css?v=20261203">
+</head>
+<body>
+  <main class="landing">
+    <label class="landing-theme-toggle" for="landingDarkMode">
+      <input id="landingDarkMode" type="checkbox" role="switch" data-theme-toggle aria-label="Toggle dark mode">
+      <span class="theme-switch-track" aria-hidden="true"><span class="theme-switch-thumb"><span class="sun-icon">☀</span><span class="moon-icon">☾</span></span></span>
+      <span class="theme-switch-label">Light</span>
+    </label>
+    <img class="watermark" src="assets/nextstop-mark.svg" alt="" aria-hidden="true">
+    <img class="brand" src="assets/nextstop-logo.svg" alt="NextStop Railway Reservation">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <p class="eyebrow">RAILWAY RESERVATIONS</p>
+      <h1 id="welcome-title">Your journey<br><span>starts here.</span></h1>
+      <p class="intro">Search trains, choose your class, and keep every booking in one place.</p>
+      <nav class="portal-actions" aria-label="Choose a portal">
+        <a class="portal primary" href="customer.html">Customer portal <span aria-hidden="true">→</span></a>
+        <a class="portal secondary" href="admin.html">Administrator sign in <span aria-hidden="true">↗</span></a>
+      </nav>
+    </section>
+    <footer><span>Thoughtful journeys begin with NextStop.</span><span>Plan · Reserve · Travel</span></footer>
+  </main>
+</body>
+</html>

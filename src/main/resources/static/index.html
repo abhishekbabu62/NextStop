@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#710014">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NextStop">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <script src="/js/pwa.js" defer></script>
   <!-- NEXTSTOP_LIVE_SERVER_BRIDGE: forwards local previews to the Java-backed app only. -->
   <script id="nextstop-live-server-bridge">
     (() => {
@@ -20,8 +28,7 @@
         });
     })();
   </script>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#5A4A0D"><title>NextStop | Railway reservations</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NextStop | Railway reservations</title>
   <script src="/js/theme.js?v=20261203"></script>
   <link rel="icon" href="/assets/nextstop-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/landing.css?v=20261203">
