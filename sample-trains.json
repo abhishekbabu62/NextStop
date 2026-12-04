@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "trains": [
+    {
+      "trainNo": 90001,
+      "name": "Coastline Express",
+      "source": "Chennai",
+      "destination": "Bengaluru",
+      "serviceDate": "2027-01-15",
+      "departureTime": "17:00",
+      "arrivalTime": "22:10",
+      "statusType": "on-time",
+      "remark": "",
+      "classes": [
+        { "code": "SL", "totalSeats": 72, "fareMinor": 45000 },
+        { "code": "3A", "totalSeats": 48, "fareMinor": 95000 },
+        { "code": "2A", "totalSeats": 24, "fareMinor": 145000 }
+      ]
+    },
+    {
+      "trainNo": 90002,
+      "name": "Western Link",
+      "source": "Mumbai",
+      "destination": "Pune",
+      "serviceDate": "2027-01-16",
+      "departureTime": "08:30",
+      "arrivalTime": "12:15",
+      "statusType": "on-time",
+      "remark": "",
+      "classes": [
+        { "code": "2S", "totalSeats": 90, "fareMinor": 18000 },
+        { "code": "CC", "totalSeats": 60, "fareMinor": 42000 }
+      ]
+    },
+    {
+      "trainNo": 90003,
+      "name": "Capital Intercity",
+      "source": "Delhi",
+      "destination": "Jaipur",
+      "serviceDate": "2027-01-18",
+      "departureTime": "09:15",
+      "arrivalTime": "14:30",
+      "statusType": "on-time",
+      "remark": "",
+      "classes": [
+        { "code": "CC", "totalSeats": 64, "fareMinor": 65000 },
+        { "code": "2S", "totalSeats": 100, "fareMinor": 27000 }
+      ]
+    },
+    {
+      "trainNo": 90004,
+      "name": "Green Valley Express",
+      "source": "Kochi",
+      "destination": "Coimbatore",
+      "serviceDate": "2027-01-19",
+      "departureTime": "07:10",
+      "arrivalTime": "12:10",
+      "statusType": "on-time",
+      "remark": "",
+      "classes": [
+        { "code": "SL", "totalSeats": 72, "fareMinor": 38000 },
+        { "code": "3A", "totalSeats": 48, "fareMinor": 82000 }
+      ]
+    },
+    {
+      "trainNo": 90005,
+      "name": "River City Express",
+      "source": "Kolkata",
+      "destination": "Patna",
+      "serviceDate": "2027-01-20",
+      "departureTime": "15:00",
+      "arrivalTime": "21:30",
+      "statusType": "on-time",
+      "remark": "",
+      "classes": [
+        { "code": "SL", "totalSeats": 72, "fareMinor": 52000 },
+        { "code": "3A", "totalSeats": 48, "fareMinor": 108000 },
+        { "code": "2A", "totalSeats": 24, "fareMinor": 162000 }
+      ]
+    }
+  ]
+}

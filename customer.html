@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#161616"><title>Open NextStop</title>
+  <!-- NEXTSTOP_LIVE_SERVER_BRIDGE -->
+  <script>
+  (() => {
+    const localHost = ['localhost','127.0.0.1','::1'].includes(location.hostname);
+    const openedAsFile = location.protocol === 'file:';
+    if (!openedAsFile && (!localHost || location.port === '8080')) return;
+    const file = location.pathname.split('/').pop().toLowerCase();
+    const pages = new Set(['index.html','admin.html','customer.html','account.html','settings.html']);
+    const page = pages.has(file) ? file : 'index.html';
+    const target = new URL('http://127.0.0.1:8080/' + page); target.search = location.search; target.hash = location.hash;
+    fetch('http://127.0.0.1:8080/actuator/health',{mode:'no-cors',cache:'no-store'})
+      .then(() => location.replace(target.href))
+      .catch(() => { document.body.innerHTML = '<main style="max-width:620px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;background:#161616;color:#F2F1ED;border:1px solid #B38F6F;border-radius:18px"><h1>Start NextStop first</h1><p>VS Code Live Server cannot run the Java backend. Double-click <b>start_nextstop.bat</b> in the project folder, keep its console open, then reload this page.</p><p><a style="display:inline-block;padding:11px 16px;background:#710014;color:#F2F1ED;border-radius:8px;text-decoration:none;font-weight:700" href="' + target.href + '">Open NextStop</a></p></main>'; });
+  })();
+  </script>
+  <style>body{margin:0;min-height:100vh;background:#161616;color:#F2F1ED;font:16px system-ui;display:grid;place-items:center}main{max-width:620px;margin:24px;padding:32px;border:1px solid #B38F6F;border-radius:18px}</style>
+</head>
+<body><main><h1>Opening NextStop…</h1><p>This page forwards to the Java-backed app when it is running.</p></main></body>
+</html>

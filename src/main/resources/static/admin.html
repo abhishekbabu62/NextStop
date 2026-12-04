@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- NEXTSTOP_LIVE_SERVER_BRIDGE: forwards local previews to the Java-backed app only. -->
+  <script id="nextstop-live-server-bridge">
+    (() => {
+      const localHost = ['localhost', '127.0.0.1', '::1'].includes(location.hostname);
+      const openedAsFile = location.protocol === 'file:';
+      if (!openedAsFile && (!localHost || location.port === '8080')) return;
+      const file = location.pathname.split('/').pop().toLowerCase();
+      const pages = new Set(['index.html', 'admin.html', 'customer.html', 'account.html', 'settings.html']);
+      const page = pages.has(file) ? file : 'index.html';
+      const target = new URL('http://127.0.0.1:8080/' + page);
+      target.search = location.search;
+      target.hash = location.hash;
+      fetch('http://127.0.0.1:8080/actuator/health', { mode: 'no-cors', cache: 'no-store' })
+        .then(() => location.replace(target.href))
+        .catch(() => {
+          document.body.innerHTML = '<main style="max-width:620px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;background:#161616;color:#F2F1ED;border:1px solid #B38F6F;border-radius:18px"><h1>Start NextStop first</h1><p>VS Code Live Server cannot run the Java backend. Double-click <b>start_nextstop.bat</b> in the project folder, keep its console open, then reload this page.</p><p><a style="display:inline-block;padding:11px 16px;background:#710014;color:#F2F1ED;border-radius:8px;text-decoration:none;font-weight:700" href="http://127.0.0.1:8080/">Open NextStop</a></p></main>';
+        });
+    })();
+  </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="/js/theme.js?v=20261203"></script>
+    <title>NextStop - Railway Admin Console</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/style.css?v=20261203">
+</head>
+<body>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-nextstop sticky-top">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <img src="/assets/nextstop-mark.svg" class="brand-mark" alt="">
+                <span class="brand-title">NextStop</span>
+                <span class="navbar-brand-badge bg-warning text-dark fw-bold">Admin Console</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="adminNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 nav-pills ms-lg-3" id="adminTabList" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link text-white active" id="tab-trains-btn" data-bs-toggle="pill" data-bs-target="#tab-trains" type="button">
+                            <i class="bi bi-train-front me-1"></i> Train Inventory
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-white" id="tab-bookings-btn" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">
+                            <i class="bi bi-people-fill me-1"></i> Confirmed Bookings
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-white" id="tab-waiting-btn" data-bs-toggle="pill" data-bs-target="#tab-waiting" type="button">
+                            <i class="bi bi-hourglass-split me-1"></i> Waiting List
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-white" id="tab-broadcast-btn" data-bs-toggle="pill" data-bs-target="#tab-broadcast" type="button">
+                            <i class="bi bi-megaphone-fill me-1"></i> Broadcast & Delays
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-white" id="tab-storage-btn" data-bs-toggle="pill" data-bs-target="#tab-storage" type="button">
+                            <i class="bi bi-database me-1"></i> Data & Backup
+                        </button>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a id="adminSettingsLink" href="settings.html" class="btn btn-outline-light btn-sm" title="Settings" hidden><i class="bi bi-gear-fill me-1"></i>Settings</a>
+                    <span id="adminIdentity" class="small text-white-50"></span>
+                    <button id="adminSignOut" type="button" class="btn btn-outline-light btn-sm d-none">Sign out</button>
+                    <a href="customer.html" target="_blank" class="btn btn-outline-light btn-sm fw-semibold d-flex align-items-center gap-1">
+                        <i class="bi bi-box-arrow-up-right text-info"></i> Customer Website
+                    </a>
+                    <a href="index.html" class="btn btn-outline-secondary btn-sm text-light border-secondary">
+                        <i class="bi bi-house"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <section id="adminLoginPanel" class="container my-5" hidden>
+        <div class="row justify-content-center"><div class="col-md-7 col-lg-5">
+            <div class="ns-card p-4 shadow-sm">
+                <div class="d-flex align-items-center gap-2 mb-3"><i class="bi bi-shield-lock-fill text-warning fs-3"></i><h4 class="fw-bold mb-0">Admin Sign In</h4></div>
+                <p class="text-muted small">Sign in with an authorized administrator account to manage train schedules and reservations.</p>
+                <form id="adminLoginForm">
+                    <div class="mb-3"><label for="adminUsername" class="form-label small fw-bold text-secondary">Username</label><input id="adminUsername" class="form-control" autocomplete="username" autocapitalize="none" required></div>
+                    <div class="mb-3"><label for="adminPassword" class="form-label small fw-bold text-secondary">Password</label><div class="input-group"><input id="adminPassword" type="password" class="form-control" autocomplete="current-password" required><button class="btn btn-outline-secondary" id="showAdminPassword" type="button">Show</button></div></div>
+                    <div id="adminLoginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                    <button class="btn btn-primary w-100 fw-bold" type="submit">Sign In</button>
+                </form>
+                <a href="account.html" class="small d-inline-block mt-3">Customer account sign in</a>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a href="customer.html" class="btn btn-outline-primary btn-sm">Go to customer portal</a>
+                    <a href="index.html" class="btn btn-outline-secondary btn-sm">Back to NextStop home</a>
+                </div>
+            </div>
+        </div></div>
+    </section>
+
+    <!-- Main Container -->
+    <main id="adminConsole" class="container-fluid px-lg-4 my-4 flex-grow-1" hidden>
+
+        <!-- Stat Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary-subtle text-primary">
+                        <i class="bi bi-train-front"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="adminStatTrains">0</div>
+                        <div class="stat-label">Active Trains</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="adminStatConfirmed">0</div>
+                        <div class="stat-label">Confirmed Passengers</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-warning-subtle text-warning-emphasis">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="adminStatWaiting">0</div>
+                        <div class="stat-label">In Waiting Queue</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-currency-rupee"></i>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="adminStatRevenue">₹0</div>
+                        <div class="stat-label">Total Fare Revenue</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Content Panes -->
+        <div class="tab-content" id="adminTabContent">
+
+            <!-- TAB 1: Train Inventory (Add & Manage Trains) -->
+            <div class="tab-pane fade show active" id="tab-trains" role="tabpanel">
+                <div class="row g-4">
+                    
+                    <!-- Add Train Form Card -->
+                    <div class="col-xl-4 col-lg-5">
+                        <div class="ns-card p-4 shadow-sm">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="bi bi-plus-circle-fill text-primary fs-4"></i>
+                                <h5 class="fw-bold text-dark mb-0">Add New Train</h5>
+                            </div>
+                            <p class="text-muted small">Configure route, seat availability & base ticket pricing.</p>
+                            
+                            <form id="addTrainForm">
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold text-secondary mb-1">Train Number *</label>
+                                    <input type="number" id="newTrainNo" class="form-control" placeholder="e.g. 12952" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold text-secondary mb-1">Train Name *</label>
+                                    <input type="text" id="newTrainName" class="form-control" autocomplete="off" placeholder="e.g. Mumbai Express" required>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-bold text-secondary mb-1" for="newTrainDate">Service date *</label>
+                                    <input type="date" id="newTrainDate" class="form-control" required>
+                                    <div class="form-text">Customers will find this train by selecting this date.</div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Source (From) *</label>
+                                        <input type="text" id="newTrainSource" class="form-control" autocomplete="off" placeholder="e.g. Mumbai" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Destination (To) *</label>
+                                        <input type="text" id="newTrainDest" class="form-control" autocomplete="off" placeholder="e.g. Chennai" required>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Travel Class *</label>
+                                        <input type="text" id="newTrainClass" class="form-control" value="Sleeper" maxlength="24" placeholder="e.g. Sleeper, AC 3 Tier" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Total Seats *</label>
+                                        <input type="number" id="newTrainSeats" class="form-control" min="1" max="100000" placeholder="e.g. 10" required>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Price per Seat (₹) *</label>
+                                        <input type="number" id="newTrainPrice" class="form-control" min="10" placeholder="e.g. 450" required>
+                                    </div>
+                                </div>
+                                <div id="classExtraRows"></div>
+                                <button id="addTrainClass" type="button" class="btn btn-outline-secondary btn-sm mb-3"><i class="bi bi-plus-lg me-1"></i>Add another travel class</button>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Departure Time</label>
+                                        <input type="time" id="newTrainDepTime" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-bold text-secondary mb-1">Arrival Time</label>
+                                        <input type="time" id="newTrainArrTime" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-secondary mb-1">Initial Status Remark (Delay / Info)</label>
+                                    <input type="text" id="newTrainRemark" class="form-control" placeholder="e.g. On Time / Delayed by 20m">
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">
+                                    <i class="bi bi-plus-lg me-1"></i> Add Train to Schedule
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Trains Table -->
+                    <div class="col-xl-8 col-lg-7">
+                        <div class="ns-card shadow-sm">
+                            <div class="ns-card-header d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">Train Fleet & Live Status</h5>
+                                    <small class="text-muted">Manage pricing, status remarks & view real-time availability</small>
+                                </div>
+                                <button id="refreshAdminButton" class="btn btn-outline-secondary btn-sm" type="button">
+                                    <i class="bi bi-arrow-repeat me-1"></i> Refresh
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-custom table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Train</th>
+                                            <th>Route</th>
+                                            <th>Capacity & Available</th>
+                                            <th>Fare</th>
+                                            <th>Remark / Delay</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminTrainsTableBody">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 2: Confirmed Bookings (Passenger Manifest) -->
+            <div class="tab-pane fade" id="tab-bookings" role="tabpanel">
+                <div class="ns-card shadow-sm p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Confirmed Reservations Manifest</h5>
+                            <small class="text-muted">Real-time list of all confirmed seats across trains</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <input type="text" id="searchReservationsInput" class="form-control form-control-sm" placeholder="Search passenger, PNR...">
+                            <select id="filterTrainReservations" class="form-select form-select-sm">
+                                <option value="">All Trains</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3" id="bulkCancelControls">
+                        <label class="small fw-semibold" for="cancelTrainSelect">Cancel bookings for selected train:</label>
+                        <select id="cancelTrainSelect" class="form-select form-select-sm" style="max-width:280px"><option value="">Select train</option></select>
+                        <label class="small fw-semibold" for="bookingSort">Sort bookings:</label>
+                        <select id="bookingSort" class="form-select form-select-sm" style="max-width:190px"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="passenger">Passenger name</option><option value="journey">Journey date</option></select>
+                        <button id="cancelSelectedTrain" class="btn btn-outline-danger btn-sm" type="button">Cancel all bookings for this train</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-custom table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Ticket No / PNR</th>
+                                    <th>Passenger Details</th>
+                                    <th>Train Details</th>
+                                    <th>Assigned Seat</th>
+                                    <th>Fare Paid</th>
+                                    <th>Booking Time</th>
+                                    <th class="text-end">Admin Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminReservationsTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Waiting List Manifest -->
+            <div class="tab-pane fade" id="tab-waiting" role="tabpanel">
+                <div class="ns-card shadow-sm p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-0">Waiting List Queue (Strict FIFO)</h5>
+                            <small class="text-muted">Passengers waiting in line; automatically promoted when seats vacate</small>
+                        </div>
+                        <select id="filterTrainWaiting" class="form-select form-select-sm w-auto">
+                            <option value="">All Trains</option>
+                        </select>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-custom table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Queue Position</th>
+                                    <th>Ticket No / PNR</th>
+                                    <th>Passenger Details</th>
+                                    <th>Train</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminWaitingTableBody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Operational Remarks & Delay Broadcasts -->
+            <div class="tab-pane fade" id="tab-broadcast" role="tabpanel">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-8">
+                        
+                        <!-- System Announcement Banner Box -->
+                        <div class="ns-card p-4 shadow-sm mb-4">
+                            <h5 class="fw-bold text-dark mb-2">
+                                <i class="bi bi-broadcast text-warning me-2"></i>Global Passenger Broadcast Notice
+                            </h5>
+                            <p class="text-muted small mb-3">
+                                This message is prominently broadcasted at the top of the Customer Portal and Central Hub.
+                            </p>
+                            <div class="input-group mb-3">
+                                <input type="text" id="globalNoticeInput" class="form-control" placeholder="e.g. Track maintenance between stations. Please expect minor delays.">
+                                <button id="btnSaveNotice" class="btn btn-primary fw-semibold">
+                                    <i class="bi bi-check2-circle me-1"></i> Update Notice
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Per-Train Delay Quick Manager -->
+                        <div class="ns-card p-4 shadow-sm">
+                            <h5 class="fw-bold text-dark mb-2">
+                                <i class="bi bi-clock-history text-primary me-2"></i>Post Train Delay or Platform Remark
+                            </h5>
+                            <p class="text-muted small mb-3">
+                                Choose a train and update its operational remark (e.g., "Delayed by 1 hr 15 mins due to signal issue").
+                            </p>
+
+                            <form id="trainRemarkForm">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-bold text-secondary">Select Train</label>
+                                    <select id="remarkTrainSelect" class="form-select" required>
+                                        <!-- Dynamically filled -->
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-bold text-secondary">Status Category</label>
+                                        <select id="remarkStatusType" class="form-select">
+                                            <option value="on-time">On Time</option>
+                                            <option value="delayed">Delayed</option>
+                                            <option value="rescheduled">Rescheduled</option>
+                                            <option value="cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-label small fw-bold text-secondary">Remark Text *</label>
+                                        <input type="text" id="remarkTextInput" class="form-control" placeholder="e.g. Delayed by 45 minutes due to heavy rain" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning w-100 py-2 fw-bold text-dark">
+                                    <i class="bi bi-send-fill me-1"></i> Publish Train Remark to Customer Portal
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: Data & Backup Persistence -->
+            <div class="tab-pane fade" id="tab-storage" role="tabpanel">
+                <div class="row g-4 justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="ns-card p-4 shadow-sm mb-4">
+                            <h5 class="fw-bold text-dark mb-2">
+                                <i class="bi bi-filetype-json text-primary me-2"></i>Data Persistence & JSON Backup
+                            </h5>
+                            <p class="text-muted small mb-4">
+                                Export or import the train schedule and class details as JSON. Passenger accounts, reservations, and credentials are not included in schedule files.
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-3 mb-4">
+                                <button id="btnExportJson" class="btn btn-outline-primary d-flex align-items-center gap-2">
+                                    <i class="bi bi-download"></i> Export Data to JSON
+                                </button>
+                                <label class="btn btn-outline-secondary d-flex align-items-center gap-2 mb-0">
+                                    <i class="bi bi-upload"></i> Import Data from JSON
+                                    <input type="file" id="importJsonFile" accept=".json" class="d-none">
+                                </label>
+                            </div>
+
+                            <hr>
+                            <h6 class="fw-bold text-dark">Cancellations History</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover align-middle small">
+                                    <thead>
+                                        <tr>
+                                            <th>Ticket</th>
+                                            <th>Passenger</th>
+                                            <th>Train</th>
+                                            <th>Cancelled At</th>
+                                            <th>Refund</th>
+                                            <th>Refund Status</th>
+                                            <th>Admin Refund Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminCancelHistoryBody">
+                                        <!-- Dynamically generated -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Quick Remark Edit Modal -->
+    <div class="modal fade" id="quickRemarkModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title fw-bold" id="quickRemarkTitle">Update Train Remark</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <input type="hidden" id="quickRemarkTrainNo">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Status Indicator</label>
+                        <select id="quickRemarkStatusType" class="form-select">
+                            <option value="on-time">On Time</option>
+                            <option value="delayed">Delayed</option>
+                            <option value="rescheduled">Rescheduled</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Remark (Delays / Platform / Info)</label>
+                        <textarea id="quickRemarkText" class="form-control" rows="3" placeholder="e.g. Delayed by 1 hr 10 min due to engine check."></textarea>
+                    </div>
+                    <button id="btnSaveQuickRemark" class="btn btn-warning w-100 py-2 fw-bold text-dark">
+                        Save & Broadcast
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container">
+        <div id="adminToast" class="toast align-items-center border-0 text-white" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fs-6" id="adminToastMessage">Action completed.</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="api.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
