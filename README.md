@@ -16,7 +16,8 @@ NextStop is a Java 21 full-stack railway reservation management app. Spring Boot
 
 ## Admin panel 
 
-Admin username: admin\n
+Admin username: admin
+
 password: asdf@#$7890AS154asdefg_
 
 ## Local start on Windows
