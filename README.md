@@ -14,6 +14,11 @@ NextStop is a Java 21 full-stack railway reservation management app. Spring Boot
 - Crimson Depth, Warm Sand, Soft Pearl, and Obsidian Black theme with a saved light/dark preference. The landing page has only the theme switch; customer and admin settings are shown in their respective portals.
 - BCrypt password storage, session authentication, CSRF protection, login and phone-verification throttling, role checks, security headers, input validation, database constraints, and transactional seat allocation.
 
+## Admin panel 
+
+Admin username: admin
+password: asdf@#$7890AS154asdefg_
+
 ## Local start on Windows
 
 Use the Java application instead of VS Code Live Server; Live Server cannot start the backend or database. Double-click `start_nextstop.bat`, keep its console open, then open [http://127.0.0.1:8080/](http://127.0.0.1:8080/). Press Ctrl+C in the console to stop it. Local records are stored in `data/nextstop`.
@@ -96,3 +101,5 @@ Bookings close exactly one hour before departure and no longer appear in custome
 ## Release limits
 
 NextStop is a reservation management project, not an official railway ticketing service. It does not issue rail tickets, process payments, or transfer refunds. The operator must connect a licensed railway inventory source, a payment/refund provider if needed, and publish jurisdiction-appropriate privacy/terms information before accepting real-world transactions. Independent security review, monitoring, support, and a tested restore plan are also needed before a public launch.
+
+
