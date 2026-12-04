@@ -47,7 +47,7 @@ This release is prepared to run as a full-stack web app, but it is not a live ra
 - `COOKIE_SECURE=true` behind HTTPS.
 - `INITIAL_ADMIN_USERNAME`, `INITIAL_ADMIN_EMAIL`, and a private `INITIAL_ADMIN_PASSWORD` for the first launch. The password can be removed after the first admin is created.
 
-The production startup guard checks for PostgreSQL and secure HTTPS cookies. SMTP, Twilio, verification URLs, and token-pepper settings are not needed. `.env.example` lists the expected variables; never commit `.env`, credentials, database files, or backups.
+The production startup guard checks for PostgreSQL and secure HTTPS cookies. SMTP, Twilio, verification URLs, and token-pepper settings are not needed. The initial administrator username defaults to `admin` unless `INITIAL_ADMIN_USERNAME` is set. `.env.example` lists the expected variables; never commit `.env`, credentials, database files, or backups.
 
 For Docker Compose:
 
