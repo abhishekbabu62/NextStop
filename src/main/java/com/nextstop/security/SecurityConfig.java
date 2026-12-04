@@ -41,7 +41,7 @@ public class SecurityConfig {
         http.csrf(c->c.csrfTokenRepository(csrf).csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()));
         http.cors(Customizer.withDefaults());
         http.authorizeHttpRequests(a->a
-          .requestMatchers("/","/index.html","/customer.html","/admin.html","/account.html","/settings.html","/verify-email.html","/reset-password.html","/manifest.webmanifest","/sw.js","/account.css","/account.js","/admin.css","/admin.js","/customer.js","/api.js","/portal.css","/landing.css","/css/**","/js/**","/assets/**","/favicon.svg","/api/auth/csrf","/api/auth/register","/api/auth/login","/api/auth/verify-email","/api/auth/verify-phone","/api/auth/resend-verification","/api/auth/resend-phone-verification","/api/auth/forgot-password","/api/auth/reset-password","/api/trains/**","/api/public/**","/actuator/health/**").permitAll()
+          .requestMatchers("/","/index.html","/customer.html","/admin.html","/account.html","/settings.html","/manifest.webmanifest","/sw.js","/account.css","/account.js","/admin.css","/admin.js","/customer.js","/api.js","/portal.css","/landing.css","/css/**","/js/**","/assets/**","/favicon.svg","/api/auth/csrf","/api/auth/register","/api/auth/login","/api/trains/**","/api/public/**","/actuator/health/**").permitAll()
           .requestMatchers("/api/admin/**").hasAnyRole("ADMIN","SUPER_ADMIN")
           .requestMatchers("/api/superadmin/**").hasRole("SUPER_ADMIN")
           .requestMatchers("/api/customer/**","/api/bookings/**","/api/auth/me","/api/auth/profile","/api/auth/password","/api/auth/logout").authenticated()

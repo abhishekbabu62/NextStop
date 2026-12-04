@@ -2,7 +2,6 @@ package com.nextstop.booking;
 
 import com.nextstop.admin.AdminAudit;
 import com.nextstop.admin.AdminAuditRepository;
-import com.nextstop.auth.AccountDeliveryService;
 import com.nextstop.dsa.MinHeap;
 import com.nextstop.dsa.TicketQueue;
 import com.nextstop.rail.Train;
@@ -28,12 +27,11 @@ public class BookingService {
     private final UserRepository users;
     private final CancellationRepository cancellations;
     private final AdminAuditRepository audits;
-    private final AccountDeliveryService delivery;
     private final Random random = new java.security.SecureRandom();
 
     public BookingService(BookingRepository b, TrainRepository t, TravelClassRepository c, UserRepository u,
-                          CancellationRepository cr, AdminAuditRepository a, AccountDeliveryService d) {
-        bookings=b; trains=t; classes=c; users=u; cancellations=cr; audits=a; delivery=d;
+                          CancellationRepository cr, AdminAuditRepository a) {
+        bookings=b; trains=t; classes=c; users=u; cancellations=cr; audits=a;
     }
 
     @Transactional
@@ -70,8 +68,6 @@ public class BookingService {
         BookingStatus status=seat==null?BookingStatus.WAITING:BookingStatus.CONFIRMED;
         Booking saved=bookings.saveAndFlush(new Booking(newPnr(),customer,train,r.journeyDate(),travel.getCode(),seat,
                 r.passengerName().trim(),r.passengerAge(),r.passengerGender().trim(),normalizedPhone,travel.getFareMinor(),status));
-        delivery.email(customer.getEmail(),"NextStop booking confirmation — "+saved.getPnr(),
-                "Your booking has been recorded.\nPNR: "+saved.getPnr()+"\nTrain: "+train.getName()+" ("+train.getTrainNo()+")\nRoute: "+train.getSource()+" to "+train.getDestination()+"\nJourney date: "+saved.getJourneyDate()+"\nClass: "+saved.getClassCode()+"\nStatus: "+saved.getStatus()+"\nFare recorded: "+money(saved.getFareMinor())+"\n\nThis application records bookings; it does not collect or transfer payments.");
         return BookingView.from(saved);
     }
 
@@ -106,8 +102,6 @@ public class BookingService {
         if(promoteWaiting&&wasConfirmed&&freed!=null){List<Booking> waiting=bookings.findByTrainTrainNoAndJourneyDateAndClassCodeAndStatusOrderByCreatedAtAscIdAsc(train.getTrainNo(),b.getJourneyDate(),b.getClassCode(),BookingStatus.WAITING);TicketQueue<Booking> queue=new TicketQueue<>();waiting.forEach(queue::enqueue);promoted=queue.dequeue();if(promoted!=null){promoted.confirm(freed);bookings.save(promoted);}}
         CancellationRecord record=cancellations.save(new CancellationRecord(b,actor,refund.amountMinor(),refund.percent(),"NOT_DUE".equals(refund.status())?"NOT_DUE":"PENDING",reason,promoted));
         if(actor.getRole()!=Role.CUSTOMER)audits.save(new AdminAudit(actor,"BOOKING_CANCELLED","BOOKING",b.getPnr(),"Refund rate="+refund.percent()+"%; calculated minor units="+refund.amountMinor()));
-        delivery.email(b.getCustomer().getEmail(),"NextStop cancellation — "+b.getPnr(),
-                "Your booking "+b.getPnr()+" has been cancelled.\nTrain: "+train.getName()+" ("+train.getTrainNo()+")\nJourney date: "+b.getJourneyDate()+"\nFare recorded: "+money(b.getFareMinor())+"\nRefund rate: "+refund.percent()+"%\nCalculated refund: "+money(refund.amountMinor())+"\nRefund status: "+record.getRefundStatus()+"\n\nThis app calculates and records refunds. A payment provider is not connected, so no money has been transferred.");
         Map<String,Object> result=new LinkedHashMap<>();result.put("booking",BookingView.from(b));result.put("refundMinor",refund.amountMinor());result.put("refundPercent",refund.percent());result.put("refundStatus",record.getRefundStatus());result.put("refundId",record.getId());result.put("refundExplanation",refund.explanation());result.put("promoted",promoted==null?Map.of():BookingView.from(promoted));return result;
     }
 
@@ -129,6 +123,5 @@ public class BookingService {
     private String newPnr(){String alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";for(int tries=0;tries<10;tries++){StringBuilder b=new StringBuilder("NST-");for(int i=0;i<8;i++)b.append(alphabet.charAt(random.nextInt(alphabet.length())));String p=b.toString();if(!bookings.existsByPnr(p))return p;}throw new IllegalStateException("Could not allocate a booking reference.");}
     private static String normalize(String value){return value==null?"":value.trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT);}
     private static String normalizePhone(String value){return value==null?"":value.replaceAll("[^0-9]","");}
-    private static String money(long minor){return "₹"+String.format(Locale.ROOT,"%.2f",minor/100.0);}
     private record Refund(int percent,long amountMinor,String status,String explanation){}
 }

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'nextstop-shell-v1';
+const CACHE_NAME = 'nextstop-shell-v2';
 const APP_BASE = new URL('.', self.registration.scope);
 const SHELL_PATHS = [
   '', 'index.html', 'customer.html', 'account.html', 'admin.html', 'settings.html',
-  'verify-email.html', 'reset-password.html', 'manifest.webmanifest', 'api.js',
+  'manifest.webmanifest', 'api.js',
   'css/style.css', 'landing.css', 'js/pwa.js', 'js/theme.js', 'js/customer.js',
-  'js/admin.js', 'js/settings.js', 'js/verify-email.js', 'js/reset-password.js',
+  'js/admin.js', 'js/settings.js',
   'assets/nextstop-mark.svg', 'assets/nextstop-logo.svg',
   'assets/nextstop-app-icon-192.png', 'assets/nextstop-app-icon-512.png', 'assets/apple-touch-icon.png'
 ];

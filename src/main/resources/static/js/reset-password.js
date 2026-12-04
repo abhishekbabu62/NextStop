@@ -1,7 +1,0 @@
-(() => {
- const forgot=document.getElementById('forgotForm'),form=document.getElementById('resetForm'),message=document.getElementById('message'),field=document.getElementById('newPassword'),token=new URLSearchParams(location.search).get('token'),toggle=document.getElementById('togglePassword');
- if(token){forgot.hidden=true;form.hidden=false;}
- toggle.addEventListener('click',()=>{field.type=field.type==='password'?'text':'password';toggle.textContent=field.type==='password'?'Show':'Hide';});
- forgot.addEventListener('submit',async e=>{e.preventDefault();try{const result=await NS.request('/api/auth/forgot-password',{method:'POST',body:{email:document.getElementById('resetEmail').value.trim()}});message.replaceChildren(document.createTextNode(result.message||'If an account exists, reset instructions were sent.'));if(result.developmentResetLink){const link=document.createElement('a');link.href=result.developmentResetLink;link.textContent='Open local password reset link';link.className='d-block mt-2';message.append(link);}}catch(err){message.textContent=err.message;}});
- form.addEventListener('submit',async e=>{e.preventDefault();try{await NS.request('/api/auth/reset-password',{method:'POST',body:{token,newPassword:field.value}});form.hidden=true;message.textContent='Password changed. You can now sign in with the new password.';}catch(err){message.textContent=err.message;}});
-})();
