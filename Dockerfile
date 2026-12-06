@@ -2,7 +2,7 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -DskipTests package
+RUN for attempt in 1 2 3 4 5; do mvn -B -DskipTests package && exit 0; echo "Maven build failed (attempt ${attempt}/5); retrying in 15 seconds" >&2; sleep 15; done; exit 1
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
