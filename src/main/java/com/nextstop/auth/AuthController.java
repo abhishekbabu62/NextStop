@@ -18,9 +18,12 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController @RequestMapping("/api/auth")
 public class AuthController {
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
     private final UserRepository users;private final PasswordEncoder passwords;private final AuthenticationManager auth;private final LoginAttemptLimiter limiter;private final SecurityContextRepository contexts;
     public AuthController(UserRepository users,PasswordEncoder passwords,AuthenticationManager auth,LoginAttemptLimiter limiter){this.users=users;this.passwords=passwords;this.auth=auth;this.limiter=limiter;this.contexts=new org.springframework.security.web.context.HttpSessionSecurityContextRepository();}
     public record RegisterRequest(@NotBlank @Pattern(regexp="[A-Za-z0-9_.-]{3,40}") String username,@NotBlank @Email @Size(max=254) String email,@NotBlank @Pattern(regexp="\\+[1-9][0-9]{7,14}") String phone,@NotBlank @Size(min=12,max=72) String password){}
@@ -43,7 +46,7 @@ public class AuthController {
         try{Authentication a=auth.authenticate(new UsernamePasswordAuthenticationToken(r.username().trim().toLowerCase(Locale.ROOT),r.password()));
           SecurityContext context=SecurityContextHolder.createEmptyContext();context.setAuthentication(a);SecurityContextHolder.setContext(context);request.getSession(true);request.changeSessionId();contexts.saveContext(context,request,response);limiter.succeeded(key);
           return ResponseEntity.ok(profile(users.findByUsernameIgnoreCase(a.getName()).orElseThrow()));
-        }catch(AuthenticationException ex){limiter.failed(key);throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid username or password.");}
+        }catch(AuthenticationException ex){log.warn("Login rejected by authentication provider: {}", ex.getClass().getSimpleName());limiter.failed(key);throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Invalid username or password.");}
     }
     @GetMapping("/me") public Map<String,Object> me(@AuthenticationPrincipal UserDetails details){return profile(users.findByUsernameIgnoreCase(details.getUsername()).orElseThrow());}
     @PostMapping("/password") public ResponseEntity<?> changePassword(@AuthenticationPrincipal UserDetails details,@Valid @RequestBody PasswordRequest request){
