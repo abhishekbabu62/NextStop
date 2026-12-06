@@ -1,2 +1,2 @@
-// Set this to the HTTPS origin of your separately hosted NextStop Java API.
-window.NS_API_BASE_URL = 'https://YOUR-BACKEND-HOST';
+// Public HTTPS origin of the NextStop Java API deployed on Railway.
+window.NS_API_BASE_URL = 'https://nextstop-production-38e769b9.up.railway.app';
