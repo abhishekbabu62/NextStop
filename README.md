@@ -18,8 +18,6 @@ NextStop is a railway reservation web app built with Java 21, Spring Boot, Postg
 - Import and export train schedules as JSON.
 - Search and sort reservations, cancel individual reservations or all reservations for a selected train, and record refund initiation/status.
 - Manage administrator accounts, review admin activity, and configure site settings.
-- administrative username: nextstop_owner
-- administrative password: Admin@2006
 
 ### Shared behavior
 - Light/dark appearance preference and responsive pages.
